@@ -1,2 +1,53 @@
-# TubeFlow-Shorts-AI
-AI-powered Urdu YouTube Shorts automation platform with no paid AI APIs.
+# TubeFlow Shorts AI
+
+TubeFlow Shorts AI is a local-first, multi-niche YouTube Shorts production dashboard for Pakistani Urdu narration. Phase One provides the database, dashboard, project workflow, media upload, approval gate, settings, and environment diagnostics. It does not claim to generate scripts, voice, or videos until the corresponding integrations are implemented.
+
+## Platform
+
+- Python 3.12 in the devcontainer
+- Streamlit dashboard on port 8501
+- SQLite for jobs and settings
+- FFmpeg for later composition and export
+- Ollama for later local AI workflows
+- Faster Whisper for later transcription/subtitles
+- Wikimedia Commons plus optional Pexels for later licensed media search
+
+## Open in Codespaces
+
+Open this repository in GitHub Codespaces. The provided devcontainer installs FFmpeg, SQLite, and Python dependencies during creation. Port `8501` is forwarded with private visibility by default.
+
+To run manually:
+
+```bash
+python3 -m venv .venv
+.venv/bin/python -m pip install -r requirements.txt
+.venv/bin/python -m streamlit run app.py --server.port 8501
+```
+
+Open the forwarded `8501` port in the Codespaces Ports panel.
+
+## Tests
+
+```bash
+python3 -m pytest
+```
+
+## Data
+
+Local database and uploads are stored in:
+
+- `data/tubeflow.db`
+- `media/library/`
+- `media/job_<id>/voice/`
+
+These directories are ignored by Git.
+
+## Safety and scope
+
+- No paid API credentials are required.
+- No AI model is downloaded during setup.
+- No publishing action is implemented in Phase One.
+- All production jobs default to requiring human approval.
+- Optional integrations must remain within model licenses and source media licenses.
+
+See [PROGRESS.md](PROGRESS.md) for completed and pending work.
