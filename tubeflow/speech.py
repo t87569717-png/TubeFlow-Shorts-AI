@@ -86,7 +86,7 @@ class PiperSynthesizer:
 
         combined_path = output_dir / "voiceover.wav"
         concat_file = output_dir / "scene-list.txt"
-        concat_file.write_text("".join(f"file '{path.as_posix()}'\n" for path in scene_paths), encoding="utf-8")
+        concat_file.write_text("".join(f"file '{path.resolve().as_posix()}'\n" for path in scene_paths), encoding="utf-8")
         try:
             subprocess.run(
                 ["ffmpeg", "-y", "-v", "error", "-f", "concat", "-safe", "0", "-i", str(concat_file), "-ac", "1", "-ar", "22050", str(combined_path)],

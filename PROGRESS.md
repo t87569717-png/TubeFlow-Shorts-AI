@@ -56,7 +56,27 @@
 - Lightweight Pillow gradient and static number assets
 - Real three-niche storyboard and download smoke tests
 
+## Phase Five Completed
+
+- Safe SQLite render-job schema and repeated-initialization migration tests
+- FFmpeg/FFprobe 360x640 preview and 1080x1920 final MP4 renderer
+- H.264, AAC, 30 FPS, fast-start MP4 exports
+- Actual voice-derived scene timeline and master-duration validation
+- Sequential CPU rendering with two FFmpeg threads
+- Hard-cut and niche-specific transition timeline fields
+- Ken Burns-style zoom, vertical scaling and cover cropping
+- Libass Urdu/Roman Urdu subtitle timeline generation
+- Optional narration/music mixing, normalization and limiter controls
+- Cancel flag, retry status, render progress and error persistence
+- Editable Streamlit timeline and Video Editor workflow
+- Static PNG and genuine animated counter MP4 graphics
+- Real 30-second private Moon tides test exports
+- FFprobe stream, codec, resolution and duration verification
+- Black-frame, audio-volume and temporary-storage checks
+- Streamlit AppTest coverage across supported pages
+
 ## Pending in later phases
+
 
 - Independent voice/training-data rights clearance for commercial monetization
 - Faster Whisper model approval and word-level alignment
@@ -64,7 +84,7 @@
 - Extended real-world script-generation benchmarks on the 2-CPU Codespace
 - Faster Whisper transcription and model-level word alignment
 - Pexels video/photograph API key configuration in the user's Codespace environment
-- FFmpeg 1080x1920 composition and motion graphics
+- Advanced crossfade/slide/zoom-transition composition beyond the timeline foundation
 - 30-60 second export and preview
 - Scheduling for five Shorts per day
 - SEO title, description, and thumbnail workflows

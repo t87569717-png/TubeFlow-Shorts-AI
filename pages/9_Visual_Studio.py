@@ -69,7 +69,7 @@ if scenes:
         selected_asset = None
         if scene.get("selected_asset_id"):
             with db.connect() as connection:
-                row = connection.execute("SELECT * FROM visual_assets WHERE id = ?", (scene["selected_asset_id"])).fetchone()
+                row = connection.execute("SELECT * FROM visual_assets WHERE id = ?", (scene["selected_asset_id"],)).fetchone()
                 if row:
                     selected_asset = dict(row)
 

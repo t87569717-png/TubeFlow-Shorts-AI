@@ -6,5 +6,7 @@ venv/
 data/
 media/
 exports/
+backups/*.db
+backups/*.sqlite*
 .env
 *.log

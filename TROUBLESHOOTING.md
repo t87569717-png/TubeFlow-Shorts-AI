@@ -32,6 +32,22 @@
 - Visual planning requires `voice_timing_json`, not estimated scene durations.
 - Aegis audio is testing-only until commercial voice and data provenance are independently verified.
 
+## Render fails or stops
+
+- Verify FFmpeg and FFprobe: `ffmpeg -version` and `ffprobe -version`
+- Confirm the voiceover and selected visual assets exist before rendering.
+- The timeline duration must match the real voiceover duration within 0.5 seconds.
+- Preview and final outputs are stored below `media/job_<id>/renders/`.
+- Cancelled or failed jobs remain recorded in SQLite with error logs.
+- Remove stale `media/job_<id>/renders/tmp/render-*` directories if a previous process was force terminated.
+
+## Urdu captions render incorrectly
+
+- Verify FFmpeg has libass: `ffmpeg -hide_banner -filters | grep subtitles`
+- Noto Naskh Arabic or DejaVu Sans must be visible to fontconfig.
+- ASS subtitles use measured scene timings, not guessed word timestamps.
+- For Roman Urdu, select the Roman Urdu caption style in Video Editor.
+
 ## Graphics dependency is missing
 
 - Install dependencies: `python3 -m pip install -r requirements.txt`

@@ -14,6 +14,7 @@ TubeFlow Shorts AI is a local-first, multi-niche YouTube Shorts production dashb
 - Faster Whisper package installed; transcription model download is pending approval
 - Wikimedia Commons licensed image/video search and optional Pexels photo/video search
 - Intelligent visual planning, ranked candidates, vertical storyboard and lightweight graphics
+- CPU FFmpeg timeline rendering, 360x640 previews and 1080x1920 MP4 exports
 
 ## Open in Codespaces
 
@@ -51,6 +52,7 @@ These directories are ignored by Git.
 - No AI model is downloaded during setup.
 - No publishing action is implemented in Phase One.
 - Aegis-generated audio is testing-only until commercial voice and training-data rights are independently verified.
+- Rendered Aegis test videos must remain private or testing-only and cannot receive commercial-ready approval in-app.
 - All production jobs default to requiring human approval.
 - Optional integrations must remain within model licenses and source media licenses.
 

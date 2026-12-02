@@ -89,6 +89,26 @@ class Database:
                     FOREIGN KEY(job_id) REFERENCES jobs(id)
                 );
 
+                CREATE TABLE IF NOT EXISTS render_jobs (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    job_id INTEGER NOT NULL,
+                    mode TEXT NOT NULL DEFAULT 'preview',
+                    preset TEXT NOT NULL DEFAULT 'science',
+                    status TEXT NOT NULL DEFAULT 'pending',
+                    timeline_json TEXT,
+                    preview_path TEXT,
+                    output_path TEXT,
+                    duration REAL,
+                    resolution TEXT,
+                    file_size INTEGER,
+                    progress REAL NOT NULL DEFAULT 0,
+                    error_log TEXT,
+                    final_approval INTEGER NOT NULL DEFAULT 0,
+                    created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                    updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                    FOREIGN KEY(job_id) REFERENCES jobs(id)
+                );
+
                 CREATE UNIQUE INDEX IF NOT EXISTS idx_topic_history_unique
                     ON topic_history(lower(niche), lower(topic));
 
@@ -158,6 +178,7 @@ class Database:
             "roman_captions_path": "TEXT",
             "rights_status": "TEXT NOT NULL DEFAULT 'testing-only'",
             "voice_timing_json": "TEXT",
+            "render_invalidated": "INTEGER NOT NULL DEFAULT 0",
         }
         for name, definition in additions.items():
             if name not in existing:
@@ -180,7 +201,7 @@ class Database:
             return [dict(row) for row in rows]
 
     def update_job(self, job_id: int, **fields: Any) -> None:
-        allowed = {"title", "niche", "topic", "language_mode", "duration", "status", "script", "script_json", "research_json", "script_approved", "voice_path", "video_path", "voice_status", "voice_model", "captions_path", "roman_captions_path", "rights_status", "voice_timing_json", "approved"}
+        allowed = {"title", "niche", "topic", "language_mode", "duration", "status", "script", "script_json", "research_json", "script_approved", "voice_path", "video_path", "voice_status", "voice_model", "captions_path", "roman_captions_path", "rights_status", "voice_timing_json", "render_invalidated", "approved"}
         updates = {key: value for key, value in fields.items() if key in allowed}
         if not updates:
             return
@@ -191,6 +212,8 @@ class Database:
                 f"UPDATE jobs SET {assignments}, updated_at = CURRENT_TIMESTAMP WHERE id = ?",
                 values,
             )
+        if updates.keys() & {"script", "script_json", "voice_path", "voice_status", "captions_path", "roman_captions_path", "voice_timing_json"}:
+            self.invalidate_renders(job_id)
 
     def get_job(self, job_id: int) -> dict[str, Any] | None:
         with self.connect() as connection:
@@ -293,6 +316,7 @@ class Database:
                 f"UPDATE visual_scenes SET {assignments}, updated_at = CURRENT_TIMESTAMP WHERE job_id = ? AND scene_number = ?",
                 values,
             )
+        self.invalidate_renders(job_id)
 
     def save_visual_asset(self, asset: dict[str, Any]) -> int:
         with self.connect() as connection:
@@ -322,6 +346,59 @@ class Database:
                     (job_id, scene_number),
                 ).fetchall()
             return [dict(row) for row in rows]
+
+    def invalidate_renders(self, job_id: int) -> None:
+        with self.connect() as connection:
+            connection.execute(
+                "UPDATE render_jobs SET status = 'stale', updated_at = CURRENT_TIMESTAMP WHERE job_id = ? AND status != 'completed'",
+                (job_id,),
+            )
+            connection.execute("UPDATE jobs SET render_invalidated = 1 WHERE id = ?", (job_id,))
+
+    def create_render_job(self, job_id: int, mode: str, preset: str, timeline: list[dict[str, Any]]) -> int:
+        with self.connect() as connection:
+            cursor = connection.execute(
+                "INSERT INTO render_jobs(job_id, mode, preset, status, timeline_json, progress) VALUES (?, ?, ?, 'pending', ?, 0)",
+                (job_id, mode, preset, json.dumps(timeline, ensure_ascii=False)),
+            )
+            connection.execute("UPDATE jobs SET render_invalidated = 0 WHERE id = ?", (job_id,))
+            return int(cursor.lastrowid)
+
+    def update_render_job(self, render_id: int, **fields: Any) -> None:
+        allowed = {"status", "timeline_json", "preview_path", "output_path", "duration", "resolution", "file_size", "progress", "error_log", "final_approval"}
+        updates = {key: value for key, value in fields.items() if key in allowed}
+        if not updates:
+            return
+        if "timeline_json" in updates:
+            updates["timeline_json"] = json.dumps(updates["timeline_json"], ensure_ascii=False)
+        assignments = ", ".join(f"{key} = ?" for key in updates)
+        values = list(updates.values()) + [render_id]
+        with self.connect() as connection:
+            connection.execute(
+                f"UPDATE render_jobs SET {assignments}, updated_at = CURRENT_TIMESTAMP WHERE id = ?",
+                values,
+            )
+
+    def get_render_job(self, render_id: int) -> dict[str, Any] | None:
+        with self.connect() as connection:
+            row = connection.execute("SELECT * FROM render_jobs WHERE id = ?", (render_id,)).fetchone()
+            if not row:
+                return None
+            result = dict(row)
+            result["timeline_json"] = json.loads(result["timeline_json"] or "[]")
+            return result
+
+    def list_render_jobs(self, job_id: int, limit: int = 20) -> list[dict[str, Any]]:
+        with self.connect() as connection:
+            rows = connection.execute(
+                "SELECT * FROM render_jobs WHERE job_id = ? ORDER BY id DESC LIMIT ?", (job_id, limit)
+            ).fetchall()
+            results = []
+            for row in rows:
+                item = dict(row)
+                item["timeline_json"] = json.loads(item["timeline_json"] or "[]")
+                results.append(item)
+            return results
 
     def set_setting(self, key: str, value: str) -> None:
         with self.connect() as connection:
