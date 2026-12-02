@@ -56,7 +56,12 @@ class Database:
                     ('target_daily_shorts', '5'),
                     ('approval_required', '1'),
                     ('ollama_model', 'qwen2.5:1.5b-instruct'),
-                    ('ollama_url', 'http://127.0.0.1:11434');
+                    ('ollama_url', 'http://127.0.0.1:11434'),
+                    ('tts_model', 'ur_PK-aegis_female-medium'),
+                    ('tts_voice_gender', 'female'),
+                    ('tts_commercial_status', 'testing-only'),
+                    ('tts_rights_status', 'provenance-incomplete'),
+                    ('whisper_model', '');
 
                 UPDATE settings
                 SET value = 'qwen2.5:1.5b-instruct'
@@ -94,6 +99,11 @@ class Database:
             "script_json": "TEXT",
             "research_json": "TEXT",
             "script_approved": "INTEGER NOT NULL DEFAULT 0",
+            "voice_status": "TEXT NOT NULL DEFAULT 'none'",
+            "voice_model": "TEXT",
+            "captions_path": "TEXT",
+            "roman_captions_path": "TEXT",
+            "rights_status": "TEXT NOT NULL DEFAULT 'testing-only'",
         }
         for name, definition in additions.items():
             if name not in existing:
@@ -116,7 +126,7 @@ class Database:
             return [dict(row) for row in rows]
 
     def update_job(self, job_id: int, **fields: Any) -> None:
-        allowed = {"title", "niche", "topic", "language_mode", "duration", "status", "script", "script_json", "research_json", "script_approved", "voice_path", "video_path", "approved"}
+        allowed = {"title", "niche", "topic", "language_mode", "duration", "status", "script", "script_json", "research_json", "script_approved", "voice_path", "video_path", "voice_status", "voice_model", "captions_path", "roman_captions_path", "rights_status", "approved"}
         updates = {key: value for key, value in fields.items() if key in allowed}
         if not updates:
             return

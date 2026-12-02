@@ -29,12 +29,24 @@
 - Structured Pakistani Urdu script generation and validation
 - Script editing, saving, regeneration, approval, download and source display
 
+## Phase Three Completed
+
+- Piper CPU Urdu voice synthesis integration
+- Aegis female voice downloaded for testing at 63.5 MB
+- Voice model, config and license/model-card artifacts stored locally
+- Scene-by-scene Urdu voiceover rendering and WAV concatenation
+- Actual rendered-duration scene timing
+- Urdu and Roman Urdu SRT/VTT generation
+- Voice Studio upload and generated narration workflows
+- SQLite voice status, model, caption and rights fields
+
 ## Pending in later phases
 
+- Independent voice/training-data rights clearance for commercial monetization
+- Faster Whisper model approval and word-level alignment
 - Automatic niche source ranking beyond the initial Wikipedia adapter
 - Extended real-world script-generation benchmarks on the 2-CPU Codespace
-- Pakistani Urdu TTS or uploaded narration processing
-- Faster Whisper transcription and Urdu/Roman Urdu subtitle generation
+- Faster Whisper transcription and model-level word alignment
 - Wikimedia Commons/Pexels licensed media retrieval
 - FFmpeg 1080x1920 composition and motion graphics
 - 30-60 second export and preview
@@ -45,4 +57,4 @@
 
 ## Local constraints
 
-The requested `qwen2.5:1.5b-instruct` model is approved and may be installed from Ollama. Factual script generation requires retrieved public sources; fictional niches are explicitly labeled and do not receive invented references. No paid AI API is used.
+The requested `qwen2.5:1.5b-instruct` model is approved and may be installed from Ollama. The Aegis female Piper voice is approved only for testing. Its MIT-tagged repository does not independently establish the original speaker/training-data rights for commercial use. Factual script generation requires retrieved public sources; fictional niches are explicitly labeled and do not receive invented references. No paid AI API is used.

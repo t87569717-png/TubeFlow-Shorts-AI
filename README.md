@@ -10,7 +10,8 @@ TubeFlow Shorts AI is a local-first, multi-niche YouTube Shorts production dashb
 - FFmpeg for later composition and export
 - Ollama for local topic and Urdu script workflows
 - `qwen2.5:1.5b-instruct` as the approved lightweight initial model
-- Faster Whisper for later transcription/subtitles
+- Piper for local Urdu voiceover; Aegis female is testing-only
+- Faster Whisper package installed; transcription model download is pending approval
 - Wikimedia Commons plus optional Pexels for later licensed media search
 
 ## Open in Codespaces
@@ -48,6 +49,7 @@ These directories are ignored by Git.
 - No paid API credentials are required.
 - No AI model is downloaded during setup.
 - No publishing action is implemented in Phase One.
+- Aegis-generated audio is testing-only until commercial voice and training-data rights are independently verified.
 - All production jobs default to requiring human approval.
 - Optional integrations must remain within model licenses and source media licenses.
 
