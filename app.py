@@ -2,6 +2,7 @@ import os
 import streamlit as st
 
 from tubeflow.database import Database
+from tubeflow.ollama import OllamaClient
 from tubeflow.ui import init_page
 
 
@@ -50,6 +51,7 @@ st.divider()
 st.subheader("System status")
 status1, status2, status3, status4 = st.columns(4)
 status1.metric("Database", "Connected")
-status2.metric("Ollama", "Not configured")
-status3.metric("FFmpeg", "Devcontainer dependency")
+ollama_status = OllamaClient(settings.get("ollama_url", "http://127.0.0.1:11434"), settings.get("ollama_model", "")).diagnostics()
+status2.metric("Ollama", "Connected" if ollama_status["reachable"] else "Unavailable")
+status3.metric("FFmpeg", "Available" if __import__("shutil").which("ffmpeg") else "Not found")
 status4.metric("Publisher", "Approval required")

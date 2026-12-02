@@ -8,7 +8,8 @@ TubeFlow Shorts AI is a local-first, multi-niche YouTube Shorts production dashb
 - Streamlit dashboard on port 8501
 - SQLite for jobs and settings
 - FFmpeg for later composition and export
-- Ollama for later local AI workflows
+- Ollama for local topic and Urdu script workflows
+- `qwen2.5:1.5b-instruct` as the approved lightweight initial model
 - Faster Whisper for later transcription/subtitles
 - Wikimedia Commons plus optional Pexels for later licensed media search
 

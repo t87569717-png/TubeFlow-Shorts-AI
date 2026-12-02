@@ -17,10 +17,22 @@
 - Automated database and module tests
 - Private port 8501 configuration for Codespaces
 
+## Phase Two Completed
+
+- Ollama integration with connection diagnostics and configurable model selection
+- `qwen2.5:1.5b-instruct` approved lightweight model support
+- Live topic generation smoke test with five returned suggestions
+- Five-topic discovery for all defined niches and custom niches
+- SQLite topic-history deduplication
+- Real public Wikipedia research with stored source URLs and excerpts
+- Fiction/factual content classification
+- Structured Pakistani Urdu script generation and validation
+- Script editing, saving, regeneration, approval, download and source display
+
 ## Pending in later phases
 
-- Ollama model selection and local script generation
-- Automatic niche research and source ranking
+- Automatic niche source ranking beyond the initial Wikipedia adapter
+- Extended real-world script-generation benchmarks on the 2-CPU Codespace
 - Pakistani Urdu TTS or uploaded narration processing
 - Faster Whisper transcription and Urdu/Roman Urdu subtitle generation
 - Wikimedia Commons/Pexels licensed media retrieval
@@ -33,4 +45,4 @@
 
 ## Local constraints
 
-No AI model has been downloaded. FFmpeg and Ollama are optional runtime tools and must be installed or configured before their feature phases begin.
+The requested `qwen2.5:1.5b-instruct` model is approved and may be installed from Ollama. Factual script generation requires retrieved public sources; fictional niches are explicitly labeled and do not receive invented references. No paid AI API is used.

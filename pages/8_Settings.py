@@ -5,6 +5,7 @@ import httpx
 import streamlit as st
 
 from tubeflow.database import Database
+from tubeflow.ollama import OllamaClient
 from tubeflow.diagnostics import system_diagnostics
 from tubeflow.ui import init_page
 
@@ -29,7 +30,11 @@ with tab1:
 
 with tab2:
     ollama_url = st.text_input("Ollama URL", settings.get("ollama_url", "http://127.0.0.1:11434"))
-    model = st.text_input("Ollama model", settings.get("ollama_model", ""), help="Leave empty until an approved lightweight model is installed.")
+    ollama_preview = OllamaClient(ollama_url).diagnostics()
+    available_models = ollama_preview.get("models", [])
+    saved_model = settings.get("ollama_model", "qwen2.5:1.5b-instruct")
+    model_options = list(dict.fromkeys([saved_model] + available_models))
+    model = st.selectbox("Ollama model", model_options, index=model_options.index(saved_model) if saved_model in model_options else 0)
     if st.button("Check Ollama"):
         try:
             response = httpx.get(f"{ollama_url.rstrip('/')}/api/tags", timeout=3)

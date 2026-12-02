@@ -55,10 +55,49 @@ class Database:
                     ('theme', 'dark'),
                     ('target_daily_shorts', '5'),
                     ('approval_required', '1'),
-                    ('ollama_model', ''),
+                    ('ollama_model', 'qwen2.5:1.5b-instruct'),
                     ('ollama_url', 'http://127.0.0.1:11434');
+
+                UPDATE settings
+                SET value = 'qwen2.5:1.5b-instruct'
+                WHERE key = 'ollama_model' AND (value = '' OR value IS NULL);
+
+                CREATE TABLE IF NOT EXISTS topic_history (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    niche TEXT NOT NULL,
+                    topic TEXT NOT NULL,
+                    source TEXT NOT NULL DEFAULT 'ollama',
+                    created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+                );
+
+                CREATE TABLE IF NOT EXISTS research_sources (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    job_id INTEGER NOT NULL,
+                    title TEXT NOT NULL,
+                    url TEXT NOT NULL,
+                    excerpt TEXT NOT NULL,
+                    source_type TEXT NOT NULL DEFAULT 'public',
+                    created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                    FOREIGN KEY(job_id) REFERENCES jobs(id)
+                );
+
+                CREATE UNIQUE INDEX IF NOT EXISTS idx_topic_history_unique
+                    ON topic_history(lower(niche), lower(topic));
                 """
             )
+            self._ensure_job_columns(connection)
+
+    @staticmethod
+    def _ensure_job_columns(connection: sqlite3.Connection) -> None:
+        existing = {row["name"] for row in connection.execute("PRAGMA table_info(jobs)").fetchall()}
+        additions = {
+            "script_json": "TEXT",
+            "research_json": "TEXT",
+            "script_approved": "INTEGER NOT NULL DEFAULT 0",
+        }
+        for name, definition in additions.items():
+            if name not in existing:
+                connection.execute(f"ALTER TABLE jobs ADD COLUMN {name} {definition}")
 
     def create_job(self, title: str, niche: str, topic: str, language_mode: str, duration: int) -> int:
         with self.connect() as connection:
@@ -77,7 +116,7 @@ class Database:
             return [dict(row) for row in rows]
 
     def update_job(self, job_id: int, **fields: Any) -> None:
-        allowed = {"title", "niche", "topic", "language_mode", "duration", "status", "script", "voice_path", "video_path", "approved"}
+        allowed = {"title", "niche", "topic", "language_mode", "duration", "status", "script", "script_json", "research_json", "script_approved", "voice_path", "video_path", "approved"}
         updates = {key: value for key, value in fields.items() if key in allowed}
         if not updates:
             return
@@ -106,6 +145,47 @@ class Database:
         with self.connect() as connection:
             rows = connection.execute("SELECT key, value FROM settings").fetchall()
             return {row["key"]: row["value"] for row in rows}
+
+    def record_topics(self, niche: str, topics: list[str]) -> None:
+        with self.connect() as connection:
+            for topic in topics:
+                try:
+                    connection.execute(
+                        "INSERT INTO topic_history(niche, topic, source) VALUES (?, ?, 'ollama')",
+                        (niche, topic.strip()),
+                    )
+                except sqlite3.IntegrityError:
+                    continue
+
+    def list_topic_history(self, niche: str | None = None, limit: int = 100) -> list[str]:
+        with self.connect() as connection:
+            if niche:
+                rows = connection.execute(
+                    "SELECT topic FROM topic_history WHERE lower(niche) = lower(?) ORDER BY id DESC LIMIT ?",
+                    (niche, limit),
+                ).fetchall()
+            else:
+                rows = connection.execute(
+                    "SELECT topic FROM topic_history ORDER BY id DESC LIMIT ?", (limit,)
+                ).fetchall()
+            return [row["topic"] for row in rows]
+
+    def save_research_sources(self, job_id: int, sources: list[dict[str, str]]) -> None:
+        with self.connect() as connection:
+            connection.execute("DELETE FROM research_sources WHERE job_id = ?", (job_id,))
+            for source in sources:
+                connection.execute(
+                    """INSERT INTO research_sources(job_id, title, url, excerpt, source_type)
+                       VALUES (?, ?, ?, ?, ?)""",
+                    (job_id, source["title"], source["url"], source["excerpt"], source.get("source_type", "public")),
+                )
+
+    def list_research_sources(self, job_id: int) -> list[dict[str, Any]]:
+        with self.connect() as connection:
+            rows = connection.execute(
+                "SELECT * FROM research_sources WHERE job_id = ? ORDER BY id", (job_id,)
+            ).fetchall()
+            return [dict(row) for row in rows]
 
     def set_setting(self, key: str, value: str) -> None:
         with self.connect() as connection:
