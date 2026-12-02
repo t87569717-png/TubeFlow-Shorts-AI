@@ -52,6 +52,7 @@ else:
                     captions_path=caption_paths["urdu_srt"],
                     roman_captions_path=caption_paths["roman_srt"],
                     rights_status="testing-only",
+                    voice_timing_json=json.dumps(result["timed_scenes"], ensure_ascii=False),
                     status="voice_ready",
                 )
                 st.success(f"Generated {result['duration']:.1f} seconds of narration with scene captions.")

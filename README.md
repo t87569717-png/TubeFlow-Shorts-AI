@@ -12,7 +12,8 @@ TubeFlow Shorts AI is a local-first, multi-niche YouTube Shorts production dashb
 - `qwen2.5:1.5b-instruct` as the approved lightweight initial model
 - Piper for local Urdu voiceover; Aegis female is testing-only
 - Faster Whisper package installed; transcription model download is pending approval
-- Wikimedia Commons plus optional Pexels for later licensed media search
+- Wikimedia Commons licensed image/video search and optional Pexels photo/video search
+- Intelligent visual planning, ranked candidates, vertical storyboard and lightweight graphics
 
 ## Open in Codespaces
 

@@ -40,6 +40,22 @@
 - Voice Studio upload and generated narration workflows
 - SQLite voice status, model, caption and rights fields
 
+## Phase Four Completed
+
+- Ollama-based structured visual planning for approved voiced scenes
+- Actual narration timing persisted and reused in the storyboard
+- Multi-niche visual presets and continuity-aware scene directions
+- Modular Wikimedia Commons provider with official API metadata and licensed filtering
+- Optional Pexels photo and video provider with session environment key support
+- Candidate ranking for relevance, vertical shape, resolution and commercial eligibility
+- Real asset downloads, SHA-256 checksums, duplicate-cache detection and storage limits
+- User uploads with explicit usage-right confirmation
+- Vertical 9:16 crop previews for raster images
+- SQLite visual scene and visual asset persistence
+- Streamlit Visual Studio with plan, search, preview, replacement, approval and storyboard workflows
+- Lightweight Pillow gradient and static number assets
+- Real three-niche storyboard and download smoke tests
+
 ## Pending in later phases
 
 - Independent voice/training-data rights clearance for commercial monetization
@@ -47,7 +63,7 @@
 - Automatic niche source ranking beyond the initial Wikipedia adapter
 - Extended real-world script-generation benchmarks on the 2-CPU Codespace
 - Faster Whisper transcription and model-level word alignment
-- Wikimedia Commons/Pexels licensed media retrieval
+- Pexels video/photograph API key configuration in the user's Codespace environment
 - FFmpeg 1080x1920 composition and motion graphics
 - 30-60 second export and preview
 - Scheduling for five Shorts per day

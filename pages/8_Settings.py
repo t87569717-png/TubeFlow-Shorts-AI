@@ -29,6 +29,20 @@ with tab1:
         st.success("Automation settings saved.")
 
 with tab2:
+    pexels_key = st.text_input("Pexels API key", value=os.getenv("PEXELS_API_KEY", ""), type="password", help="Stored in this Codespace process environment only; never saved in SQLite or Git.")
+    if st.button("Apply Pexels key to this session"):
+        if pexels_key.strip():
+            os.environ["PEXELS_API_KEY"] = pexels_key.strip()
+            st.success("Pexels key applied for this session.")
+        else:
+            os.environ.pop("PEXELS_API_KEY", None)
+            st.info("Pexels key cleared.")
+
+    storage_limit = st.number_input("Media storage limit (MB)", 100, 20000, int(settings.get("media_storage_limit_mb", "2048")))
+    if st.button("Save media storage limit"):
+        db.set_setting("media_storage_limit_mb", str(storage_limit))
+        st.success("Media storage limit saved.")
+
     ollama_url = st.text_input("Ollama URL", settings.get("ollama_url", "http://127.0.0.1:11434"))
     ollama_preview = OllamaClient(ollama_url).diagnostics()
     available_models = ollama_preview.get("models", [])
